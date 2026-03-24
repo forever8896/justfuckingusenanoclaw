@@ -408,6 +408,58 @@
     .code-block pre .prompt { color: var(--green); }
     .code-block pre .comment { color: var(--fg-muted); }
 
+    /* TWEET CARD */
+    .tweet-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .tweet-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .tweet-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .tweet-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .tweet-handle {
+      color: var(--fg-muted);
+      font-weight: 400;
+    }
+
+    .tweet-meta {
+      font-size: 0.8rem;
+      color: var(--fg-muted);
+    }
+
+    .tweet-body {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--fg-secondary);
+      font-style: italic;
+    }
+
     /* DIVIDER */
     .divider {
       border: none;
@@ -573,6 +625,45 @@
 
     <hr class="divider">
 
+    <!-- VAULT -->
+    <section>
+      <p class="section-label">The vault</p>
+      <h2>Your agent doesn't get to hold the fucking keys</h2>
+      <div class="prose">
+        <p>You know what everybody does? They dump their Gmail API key in an <code>.env</code> file, hand it to an agent, and pray. The agent fetches the key once, and from that moment on it's sitting in the context window like a loaded gun. One prompt injection and your credentials are gone.</p>
+        <p>You know what happened to a <strong>director of AI alignment at Meta</strong>? She told her agent "confirm before acting." The agent speedran deleting her entire inbox anyway. She couldn't stop it from her phone. She had to physically run to her computer to kill the process.</p>
+        <p>That's not a hypothetical. That's a real person, with a real job title that literally includes the word "alignment," getting fucked by an agent with no guardrails.</p>
+      </div>
+
+      <div class="prose">
+        <p>NanoClaw now ships with <strong>OneCLI's Agent Vault</strong> as the default credential layer. Here's the deal: your agent never sees a single API key. Ever. The vault sits between the agent and every external service it calls. It proxies the request, injects the real credential on the way out, and the agent doesn't even know what the key looks like.</p>
+        <p>But the part that actually matters is <strong>policies</strong>. Each agent group gets its own vault identity. Your sales agent and your support agent don't share shit. And you can rate-limit any service call:</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-dot"></span>
+          <span class="code-dot"></span>
+          <span class="code-dot"></span>
+          "No, you may not nuke my inbox"
+        </div>
+        <pre><span class="prompt">$</span> onecli rules create \
+    --name "Gmail rate limit" \
+    --host-pattern "gmail.googleapis.com" \
+    --action rate_limit \
+    --rate-limit 3 \
+    --rate-window 1h</pre>
+      </div>
+
+      <div class="prose">
+        <p>Three deletions per hour. That's it. If that Meta incident had this rule, the damage would've been three emails instead of an entire career's worth of inbox. The difference between "huh, that's annoying" and a viral horror story.</p>
+        <p>Time-bound access, human-in-the-loop approvals, and per-action permissions are coming. Container isolation keeps the agent from touching your system. The vault keeps it from going rogue on your services.</p>
+        <p class="callout">Two layers of "absolutely fucking not." That's the architecture.</p>
+      </div>
+    </section>
+
+    <hr class="divider">
+
     <!-- SETUP -->
     <section>
       <p class="section-label">Quick start</p>
@@ -585,15 +676,17 @@
           <span class="code-dot"></span>
           Terminal
         </div>
-        <pre><span class="prompt">$</span> git clone https://github.com/qwibitai/nanoclaw.git
+        <pre><span class="prompt">$</span> gh repo fork qwibitai/nanoclaw --clone
 <span class="prompt">$</span> cd nanoclaw
 <span class="prompt">$</span> claude
 <span class="comment"># then type /setup — Claude does the rest</span></pre>
       </div>
 
       <div class="prose">
-        <p>Dependencies. Auth. Container config. Service initialization. All of it. No YAML. No Terraform. No Docker Compose file that looks like it was written by a committee of angry sysadmins.</p>
-        <p>You literally <em>talk to your setup process</em>. Like a human being. In 2026.</p>
+        <p><code>/setup</code> doesn't hand you a fucking questionnaire. It reads your machine &mdash; detects your git config, finds your fork's upstream remote, figures out your container runtime, checks your OS. Then it just handles it.</p>
+        <p>Dependencies. Auth. Container config. Vault setup. Service initialization. All of it. No YAML. No Terraform. No Docker Compose file that looks like it was written by a committee of angry sysadmins.</p>
+        <p>You literally <em>talk to your setup process</em>. It's Claude Code underneath, which means you're not running some janky install script &mdash; you're having a conversation with the most capable coding agent on the planet, and it's configuring your shit for you.</p>
+        <p>Built on the Claude Agent SDK. Ships with Claude Code as the default. But if you want to point it at a different model &mdash; Ollama, Together AI, whatever &mdash; set two env vars and you're done. Best harness in the game, your choice of brain.</p>
       </div>
     </section>
 
@@ -636,6 +729,11 @@
           <p>Modular functionality via slash commands. The core stays small. Everything else is a skill you opt into.</p>
         </div>
         <div class="feature-card">
+          <div class="feature-icon">🔐</div>
+          <h3>Agent Vault</h3>
+          <p>Agents never see raw API keys. OneCLI proxies every request with rate limits, policies, and per-group credential isolation.</p>
+        </div>
+        <div class="feature-card">
           <div class="feature-icon">🌐</div>
           <h3>Web access</h3>
           <p>Search, fetch, browse. Your agent can reach the internet when it needs to, contained when it doesn't.</p>
@@ -644,6 +742,11 @@
           <div class="feature-icon">⚡</div>
           <h3>Zero config files</h3>
           <p>Change behavior in plain English or modify the code directly. 3,900 lines — you can hold it all in your head.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3>Claude-native, model-flexible</h3>
+          <p>Built on Claude Agent SDK and Claude Code. Swap to any compatible endpoint with two env vars. Best harness, your choice of model.</p>
         </div>
       </div>
     </section>
