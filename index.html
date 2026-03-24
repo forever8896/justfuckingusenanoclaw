@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Just Fucking Use NanoClaw</title>
+  <meta name="description" content="Your personal AI agent in 3,900 lines. Secure containers. No config files. No bullshit.">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Just Fucking Use NanoClaw">
+  <meta property="og:description" content="Your personal AI agent in 3,900 lines of code. Real container isolation. Zero config files. Stop overthinking it.">
+  <meta property="og:url" content="https://justfuckingusenanoclaw.com">
+  <meta property="og:site_name" content="Just Fucking Use NanoClaw">
+  <meta property="og:image" content="https://nanoclaw.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Just Fucking Use NanoClaw — 3,900 lines of freedom">
+  <meta property="og:locale" content="en_US">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Just Fucking Use NanoClaw">
+  <meta name="twitter:description" content="Your personal AI agent in 3,900 lines of code. Real container isolation. Zero config files. Stop overthinking it.">
+  <meta name="twitter:image" content="https://nanoclaw.dev/og-image.png">
+
+  <!-- Misc -->
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="NanoClaw community">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="canonical" href="https://justfuckingusenanoclaw.com">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦀</text></svg>">
+
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-surface: #111113;
+      --bg-card: #161618;
+      --fg: #ececec;
+      --fg-secondary: #a0a0a0;
+      --fg-muted: #666;
+      --accent: #e8e8e8;
+      --green: #4ade80;
+      --red-muted: #ef4444;
+      --border: rgba(255,255,255,0.08);
+      --code-bg: #1a1a1e;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --bg-surface: #f0f0f0;
+      --bg-card: #ffffff;
+      --fg: #111;
+      --fg-secondary: #555;
+      --fg-muted: #999;
+      --accent: #111;
+      --border: rgba(0,0,0,0.08);
+      --code-bg: #f0f0f2;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(10,10,10,0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    [data-theme="light"] nav {
+      background: rgba(250,250,250,0.8);
+    }
+
+    .nav-brand {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .nav-link {
+      color: var(--fg-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+
+    .nav-link:hover { color: var(--fg); }
+
+    .theme-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--fg-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--fg-muted);
+      color: var(--fg);
+    }
+
+    /* LAYOUT */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    section {
+      padding: 5rem 0;
+    }
+
+    /* HERO */
+    .hero {
+      padding-top: 10rem;
+      padding-bottom: 5rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 7vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, #fff, #888);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    [data-theme="light"] .hero h1 em {
+      background: linear-gradient(135deg, #000, #555);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero .tagline {
+      font-size: 1.2rem;
+      color: var(--fg-secondary);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.6;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+      font-family: var(--font);
+    }
+
+    .btn-primary {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover { opacity: 0.85; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { border-color: var(--fg-muted); }
+
+    /* SECTION HEADERS */
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--fg-muted);
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .section-desc {
+      font-size: 1.1rem;
+      color: var(--fg-secondary);
+      margin-bottom: 3rem;
+      max-width: 600px;
+    }
+
+    /* RANT PROSE */
+    .prose p {
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      color: var(--fg-secondary);
+      line-height: 1.8;
+    }
+
+    .prose p strong {
+      color: var(--fg);
+    }
+
+    .prose p em {
+      color: var(--fg);
+      font-style: italic;
+    }
+
+    .prose .callout {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--fg);
+      margin: 2rem 0;
+    }
+
+    /* COMPARISON TABLE */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 2.5rem 0;
+    }
+
+    .comparison {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .comparison th {
+      text-align: left;
+      padding: 1rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--fg-muted);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comparison td {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--fg-secondary);
+    }
+
+    .comparison tr:last-child td { border-bottom: none; }
+
+    .comparison .winner {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .comparison .loser {
+      color: var(--fg-muted);
+    }
+
+    /* FEATURE GRID */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: border-color 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    [data-theme="light"] .feature-card:hover {
+      border-color: rgba(0,0,0,0.15);
+    }
+
+    .feature-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .feature-card p {
+      font-size: 0.85rem;
+      color: var(--fg-secondary);
+      line-height: 1.5;
+    }
+
+    /* CODE BLOCKS */
+    code {
+      background: var(--code-bg);
+      padding: 0.15em 0.45em;
+      border-radius: 4px;
+      font-size: 0.9em;
+      font-family: var(--font-mono);
+    }
+
+    .code-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 2rem 0;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--fg-muted);
+    }
+
+    .code-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--fg-muted);
+      opacity: 0.4;
+    }
+
+    .code-block pre {
+      padding: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      color: var(--fg-secondary);
+    }
+
+    .code-block pre .prompt { color: var(--green); }
+    .code-block pre .comment { color: var(--fg-muted); }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0;
+    }
+
+    /* CTA */
+    .cta-section {
+      text-align: center;
+      padding: 6rem 0;
+    }
+
+    .cta-section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .cta-section p {
+      color: var(--fg-secondary);
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 3rem 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--fg-muted);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    footer a:hover { color: var(--fg-secondary); }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      .container { padding: 0 1.25rem; }
+      .hero { padding-top: 7rem; }
+      .hero h1 { font-size: 2.2rem; }
+      h2 { font-size: 1.6rem; }
+      nav { padding: 0.8rem 1.25rem; }
+      .nav-link { display: none; }
+      .features { grid-template-columns: 1fr; }
+      section { padding: 3.5rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-brand">🦀 justfuckingusenanoclaw</a>
+    <div class="nav-right">
+      <a href="https://nanoclaw.dev" class="nav-link">NanoClaw</a>
+      <a href="https://github.com/qwibitai/nanoclaw" class="nav-link">GitHub</a>
+      <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">☾</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="container">
+    <section class="hero">
+      <h1>Just fucking use <em>NanoClaw</em></h1>
+      <p class="tagline">Or keep drowning in half a million lines of agent framework you'll never understand. Your call.</p>
+      <div class="hero-buttons">
+        <a href="https://github.com/qwibitai/nanoclaw" class="btn btn-primary">Get Started</a>
+        <a href="#why" class="btn btn-ghost">Why though?</a>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- THE RANT -->
+    <section id="why">
+      <p class="section-label">The problem</p>
+      <h2>You played yourself</h2>
+      <div class="prose">
+        <p>You wanted a personal AI agent. Something that talks to you on WhatsApp, remembers your shit, runs tasks on a schedule, and doesn't go rogue because some intern forgot a permission check.</p>
+        <p>So what did you do? You cloned some massive open-source agent framework with <strong>434,453 lines of code</strong>, 53 config files, 70+ dependencies, and a setup process that requires a PhD in YAML archaeology. You spent two weeks just <em>understanding the folder structure</em>. You still don't know what half the services do.</p>
+        <p class="callout">Congratulations. You played yourself.</p>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- COMPARISON -->
+    <section>
+      <p class="section-label">The numbers</p>
+      <h2>15 files. That's the whole thing.</h2>
+      <p class="section-desc">Not 15 modules with 50 files each. Fifteen. Files. Total. You can read the whole codebase during one standup meeting.</p>
+
+      <div class="table-card">
+        <table class="comparison">
+          <tr>
+            <th></th>
+            <th>NanoClaw</th>
+            <th>The Other Thing</th>
+          </tr>
+          <tr>
+            <td>Source files</td>
+            <td class="winner">15</td>
+            <td class="loser">3,680</td>
+          </tr>
+          <tr>
+            <td>Lines of code</td>
+            <td class="winner">~3,900</td>
+            <td class="loser">434,453</td>
+          </tr>
+          <tr>
+            <td>Dependencies</td>
+            <td class="winner">&lt;10</td>
+            <td class="loser">70+</td>
+          </tr>
+          <tr>
+            <td>Config files</td>
+            <td class="winner">0</td>
+            <td class="loser">53</td>
+          </tr>
+          <tr>
+            <td>Time to understand</td>
+            <td class="winner">8 minutes</td>
+            <td class="loser">1&ndash;2 weeks</td>
+          </tr>
+          <tr>
+            <td>Security model</td>
+            <td class="winner">OS containers</td>
+            <td class="loser">Permission checks &amp; prayers</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="prose">
+        <p class="callout">That's not a tradeoff. That's a rescue operation.</p>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- CONTAINERS -->
+    <section>
+      <p class="section-label">Security</p>
+      <h2>Containers, motherfucker. Do you isolate it?</h2>
+      <div class="prose">
+        <p>Most agent frameworks "sandbox" your AI with application-level permission checks. One missed edge case and your agent is reading your SSH keys, emailing your ex, and rewriting your <code>.bashrc</code> to alias <code>rm</code> to <code>rm -rf /</code>.</p>
+        <p>NanoClaw runs every agent group in a <strong>real OS-level container</strong>. Docker on Linux. Apple Container on macOS. Each group gets its own filesystem, its own IPC namespace, its own Claude session. The agent can only touch what you explicitly mount.</p>
+        <p class="callout">That's not a policy. That's physics.</p>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- SETUP -->
+    <section>
+      <p class="section-label">Quick start</p>
+      <h2>Three commands. Not three hundred.</h2>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-dot"></span>
+          <span class="code-dot"></span>
+          <span class="code-dot"></span>
+          Terminal
+        </div>
+        <pre><span class="prompt">$</span> git clone https://github.com/qwibitai/nanoclaw.git
+<span class="prompt">$</span> cd nanoclaw
+<span class="prompt">$</span> claude
+<span class="comment"># then type /setup — Claude does the rest</span></pre>
+      </div>
+
+      <div class="prose">
+        <p>Dependencies. Auth. Container config. Service initialization. All of it. No YAML. No Terraform. No Docker Compose file that looks like it was written by a committee of angry sysadmins.</p>
+        <p>You literally <em>talk to your setup process</em>. Like a human being. In 2026.</p>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- FEATURES -->
+    <section>
+      <p class="section-label">What it does</p>
+      <h2>Everything you need. Nothing you don't.</h2>
+
+      <div class="features">
+        <div class="feature-card">
+          <div class="feature-icon">💬</div>
+          <h3>Every messaging app</h3>
+          <p>WhatsApp, Telegram, Discord, Slack, Gmail. Run one or all simultaneously. Add more with a single slash command.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Real container isolation</h3>
+          <p>Docker or Apple Container. Each group gets its own filesystem and IPC namespace. Not a policy — physics.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧠</div>
+          <h3>Memory you can read</h3>
+          <p>Each group gets a CLAUDE.md file. It's markdown. You can cat it, edit it, understand it. No opaque vector databases.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🐝</div>
+          <h3>Agent swarms</h3>
+          <p>Teams of specialized agents that collaborate on complex tasks. Built in, not bolted on.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⏰</div>
+          <h3>Scheduled tasks</h3>
+          <p>Cron, interval, one-shot. Morning briefings, weekly reviews. All in one file you can read in 90 seconds.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧩</div>
+          <h3>Skills, not features</h3>
+          <p>Modular functionality via slash commands. The core stays small. Everything else is a skill you opt into.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>Web access</h3>
+          <p>Search, fetch, browse. Your agent can reach the internet when it needs to, contained when it doesn't.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Zero config files</h3>
+          <p>Change behavior in plain English or modify the code directly. 3,900 lines — you can hold it all in your head.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- NUANCE -->
+    <section>
+      <p class="section-label">Be honest</p>
+      <h2>The real problem isn't the framework</h2>
+      <div class="prose">
+        <p>If you need enterprise SSO, role-based access control, and a Kubernetes operator — NanoClaw isn't for you. Go use the big thing. Bring snacks for the config file reading party.</p>
+        <p>But if you want a personal AI agent that you actually <em>own</em>, actually <em>understand</em>, and can actually <em>trust</em> — one that runs on your machine, in real containers, with a codebase you can audit in a single sitting?</p>
+        <p class="callout">Just fucking use NanoClaw.</p>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- CTA -->
+    <section class="cta-section">
+      <h2>Stop overthinking it.</h2>
+      <p>3,900 lines. 15 files. Real containers. Your agent.</p>
+      <div class="hero-buttons">
+        <a href="https://github.com/qwibitai/nanoclaw" class="btn btn-primary">Clone it now</a>
+        <a href="https://nanoclaw.dev" class="btn btn-ghost">Read the docs</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="https://nanoclaw.dev">nanoclaw.dev</a>
+        <a href="https://github.com/qwibitai/nanoclaw">GitHub</a>
+        <a href="https://discord.gg/nanoclaw">Discord</a>
+      </div>
+      <p>MIT Licensed &middot; ~3,900 lines of freedom &middot; Built with 🦀 and profanity</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.querySelector('.theme-btn');
+      if (html.getAttribute('data-theme') === 'light') {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☾';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        html.setAttribute('data-theme', 'light');
+        btn.textContent = '☀';
+        localStorage.setItem('theme', 'light');
+      }
+    }
+
+    // Persist theme
+    const saved = localStorage.getItem('theme');
+    if (saved) {
+      document.documentElement.setAttribute('data-theme', saved);
+      document.querySelector('.theme-btn').textContent = saved === 'light' ? '☀' : '☾';
+    }
+  </script>
+</body>
+</html>
